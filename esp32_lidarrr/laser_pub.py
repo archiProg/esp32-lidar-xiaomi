@@ -8,25 +8,23 @@ class SerialLaserNode(Node):
     def __init__(self):
         super().__init__('esp32_laser_node')
         self.publisher_ = self.create_publisher(LaserScan, '/scan', 10)
-        self.ser = serial.Serial('/dev/ttyUSB0', 115200, timeout=1)
+        self.ser = serial.Serial('/dev/ttyUSB0', 921600, timeout=1)
 
         # Timer to check serial continuously
         self.timer = self.create_timer(0.01, self.read_serial)
 
         # Buffer for one full scan
         self.scan_ranges = []
-        self.angle_step_deg = 20
-        self.expected_points = int(360 / self.angle_step_deg)  # 18 points
+        self.angle_step_deg = 1
+        self.expected_points = int(360 / self.angle_step_deg)
 
     def read_serial(self):
         while self.ser.in_waiting:
-            line = self.ser.readline().decode('utf-8').strip()
+            line = self.ser.readline().decode('utf-8', errors='ignore').strip()
             self.get_logger().debug(f'Raw line: {line}')
-
             # Skip non-numeric lines like "Scan completed"
             if not line or not line[0].isdigit():
                 continue
-
             parts = line.split()
             if len(parts) >= 2:
                 try:
